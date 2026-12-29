@@ -21,9 +21,6 @@
     <!-- Chart.js + Plugin DataLabels -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
-    
-    <!-- SheetJS (Librería para Leer archivos de Excel) -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
         * { -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -63,7 +60,6 @@
         .btn-defectos-corner { position: absolute; top: 10px; right: 15px; z-index: 100; font-size: 11px; padding: 4px 8px; }
         .cloud-badge { font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px; }
 
-        /* TARJETAS DE HISTÓRICOS Y ACUMULADOS */
         .historico-card { border: 3px solid #000; border-radius: 12px; background: #fff; padding: 8px 12px; text-align: center; box-shadow: 4px 4px 0px #000; position: relative; flex: 1; min-width: 140px; }
         .historico-title { font-size: 12px; font-weight: bold; color: #475569; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .historico-val { font-size: 22px; font-weight: 900; }
@@ -104,9 +100,9 @@
                         <select id="selModeloCtrl" class="form-select fw-bold" onchange="cambiarSeleccionGlobal()">
                             <option value="RAIDER">RAIDER</option>
                         </select>
-                        <button class="btn btn-outline-primary fw-bold" onclick="verificarPermisoYEjecutar(crearNuevoModelo)" title="Agregar modelo"><i class="fa-solid fa-plus"></i></button>
-                        <button class="btn btn-outline-warning fw-bold" onclick="verificarPermisoYEjecutar(editarModeloActual)" title="Editar modelo"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-outline-danger fw-bold" onclick="verificarPermisoYEjecutar(eliminarModeloActual)" title="Eliminar modelo actual"><i class="fa-solid fa-trash-can"></i></button>
+                        <button class="btn btn-outline-primary fw-bold admin-only d-none" onclick="verificarPermisoYEjecutar(crearNuevoModelo)" title="Agregar modelo"><i class="fa-solid fa-plus"></i></button>
+                        <button class="btn btn-outline-warning fw-bold admin-only d-none" onclick="verificarPermisoYEjecutar(editarModeloActual)" title="Editar modelo"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-outline-danger fw-bold admin-only d-none" onclick="verificarPermisoYEjecutar(eliminarModeloActual)" title="Eliminar modelo actual"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
 
@@ -122,9 +118,9 @@
                             <option value="2029">2029</option>
                             <option value="2030">2030</option>
                         </select>
-                        <button class="btn btn-outline-secondary fw-bold" onclick="verificarPermisoYEjecutar(crearNuevoAno)" title="Agregar año"><i class="fa-solid fa-plus"></i></button>
-                        <button class="btn btn-outline-warning fw-bold" onclick="verificarPermisoYEjecutar(editarAnoActual)" title="Editar año"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-outline-danger fw-bold" onclick="verificarPermisoYEjecutar(eliminarAnoActual)" title="Eliminar año actual"><i class="fa-solid fa-trash-can"></i></button>
+                        <button class="btn btn-outline-secondary fw-bold admin-only d-none" onclick="verificarPermisoYEjecutar(crearNuevoAno)" title="Agregar año"><i class="fa-solid fa-plus"></i></button>
+                        <button class="btn btn-outline-warning fw-bold admin-only d-none" onclick="verificarPermisoYEjecutar(editarAnoActual)" title="Editar año"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-outline-danger fw-bold admin-only d-none" onclick="verificarPermisoYEjecutar(eliminarAnoActual)" title="Eliminar año actual"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
 
@@ -136,8 +132,8 @@
                     </select>
                 </div>
 
-                <!-- Meta -->
-                <div class="col-6 col-md-2" id="colMetaCtrl">
+                <!-- Meta (solo editores) -->
+                <div class="col-6 col-md-2 admin-only d-none" id="colMetaCtrl">
                     <label class="form-label fw-bold mb-1 text-success" style="font-size:11px;">Meta (%):</label>
                     <div class="ios-input-group">
                         <input type="number" id="numMetaCtrl" class="form-control fw-bold text-success" min="0" max="100" step="0.5" value="80">
@@ -145,31 +141,29 @@
                     </div>
                 </div>
 
-                <!-- Entrada Manual del % Paso Directo Día -->
-                <div class="col-6 col-md-1">
+                <!-- Entrada Manual del % Paso Directo Día (solo editores) -->
+                <div class="col-6 col-md-1 admin-only d-none">
                     <label class="form-label fw-bold mb-1" style="font-size:11px;">Día:</label>
                     <input type="number" id="numDiaCtrl" class="form-control fw-bold text-center" style="height:36px; font-size:13px;" min="1" max="31" value="1" onchange="actualizarDiaSeleccionado()">
                 </div>
-                <div class="col-6 col-md-2">
+                <div class="col-6 col-md-2 admin-only d-none">
                     <label class="form-label fw-bold mb-1 text-primary" style="font-size:11px;">% Paso Directo:</label>
                     <input type="number" id="numPDValCtrl" class="form-control fw-bold text-primary" style="height:36px; font-size:13px;" step="0.01" min="0" max="100" placeholder="Ej: 78.56">
                 </div>
 
-                <!-- Botones de Acción e Importación -->
+                <!-- Barra inferior: en lectura solo estado + Autorizarse; en autorizado todo el resto -->
                 <div class="col-12 d-flex gap-1 justify-content-end align-items-center mt-2 flex-wrap pt-2 border-top">
                     <span id="cloudStatus" class="cloud-badge bg-secondary text-white me-auto"><i class="fa-solid fa-cloud me-1"></i> Conectando...</span>
-                    
-                    <!-- BOTÓN IMPORTAR EXCEL -->
-                    <input type="file" id="inputExcelFile" accept=".xlsx, .xls, .csv" class="d-none" onchange="procesarArchivoExcel(event)">
-                    <button class="btn btn-primary btn-sm fw-bold py-1 px-2" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(() => document.getElementById('inputExcelFile').click())"><i class="fa-solid fa-file-excel me-1"></i> Cargar Excel</button>
 
-                    <span id="authBadge" class="badge bg-secondary me-1" style="font-size: 10px;"><i class="fa-solid fa-lock me-1"></i> Lectura</span>
-                    <button class="btn btn-outline-secondary btn-sm fw-bold py-1 px-2" style="font-size: 11px;" onclick="solicitarAutorizacion()"><i class="fa-solid fa-key me-1"></i> Autorizarse</button>
+                    <button class="btn btn-outline-dark btn-sm fw-bold py-1 px-2 admin-only d-none" style="font-size: 11px;" onclick="abrirModalRespaldos()"><i class="fa-solid fa-clock-rotate-left me-1"></i> Respaldos</button>
+
+                    <span id="authBadge" class="badge bg-success me-1 admin-only d-none" style="font-size: 10px;"><i class="fa-solid fa-lock-open me-1"></i> Autorizado</span>
+                    <button id="btnAuthToggle" class="btn btn-outline-secondary btn-sm fw-bold py-1 px-2" style="font-size: 11px;" onclick="solicitarAutorizacion()"><i class="fa-solid fa-key me-1"></i> Autorizarse</button>
                     
-                    <button class="btn btn-success btn-sm fw-bold py-1 px-2" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(guardarDatoDia)"><i class="fa-solid fa-floppy-disk me-1"></i> Guardar</button>
-                    <button class="btn btn-danger btn-sm fw-bold py-1 px-2" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(borrarDatoDia)"><i class="fa-solid fa-trash-can me-1"></i> Borrar</button>
-                    <button id="btnDefectosTop" class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(abrirModalRegistrarDefectos)"><i class="fa-solid fa-bug me-1"></i> Defectos</button>
-                    <button class="btn btn-outline-danger btn-sm fw-bold py-1 px-2" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(limpiarNodoActual)" title="Borrar mes"><i class="fa-solid fa-eraser"></i></button>
+                    <button class="btn btn-success btn-sm fw-bold py-1 px-2 admin-only d-none" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(guardarDatoDia)"><i class="fa-solid fa-floppy-disk me-1"></i> Guardar</button>
+                    <button class="btn btn-danger btn-sm fw-bold py-1 px-2 admin-only d-none" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(borrarDatoDia)"><i class="fa-solid fa-trash-can me-1"></i> Borrar</button>
+                    <button id="btnDefectosTop" class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark admin-only d-none" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(abrirModalRegistrarDefectos)"><i class="fa-solid fa-bug me-1"></i> Defectos</button>
+                    <button class="btn btn-outline-danger btn-sm fw-bold py-1 px-2 admin-only d-none" style="font-size: 11px;" onclick="verificarPermisoYEjecutar(limpiarNodoActual)" title="Borrar mes"><i class="fa-solid fa-eraser"></i></button>
                 </div>
             </div>
         </div>
@@ -205,7 +199,7 @@
         <div class="marker-fields-row">
             <div class="d-flex align-items-center gap-2">
                 <span class="marker-label-yellow">Fecha:</span>
-                <input type="text" id="txtFechaBoard" class="marker-input-text" value="01 Noviembre" onchange="verificarPermisoYEjecutar(guardarFechaTexto)">
+                <input type="text" id="txtFechaBoard" class="marker-input-text" value="01 Noviembre" readonly onchange="verificarPermisoYEjecutar(guardarFechaTexto)">
             </div>
             
             <div class="d-flex align-items-center gap-2" id="rowModeloBoard">
@@ -216,7 +210,7 @@
             <div id="rowAcumuladoModelo" class="d-flex align-items-center gap-2 ms-auto bg-light px-2 py-1 rounded border flex-wrap">
                 <span class="badge bg-dark fw-bold">Acumulado Mes:</span>
                 <span id="txtAcumuladoMes" class="fw-bold fs-6 text-primary">--</span>
-                <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarAcumuladoModeloManual)" title="Editar Acumulado del Modelo"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarAcumuladoModeloManual)" title="Editar Acumulado del Modelo"><i class="fa-solid fa-pen"></i></button>
 
                 <span id="txtEstadoMetaBadge" class="badge bg-secondary ms-1">Sin datos</span>
                 
@@ -248,44 +242,44 @@
                     <div class="historico-card">
                         <div class="historico-title">
                             <span id="lblHistAnoAnt">Resultado 2025</span>
-                            <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarTituloAnoAnt)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarTituloAnoAnt)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
                         </div>
                         <div class="d-flex align-items-center justify-content-center gap-1">
                             <div id="valHistAnoAnt" class="historico-val text-primary">79.04%</div>
-                            <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarValAnoAnt)" title="Editar porcentaje"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarValAnoAnt)" title="Editar porcentaje"><i class="fa-solid fa-pen"></i></button>
                         </div>
                     </div>
 
                     <div class="historico-card">
                         <div class="historico-title">
                             <span id="lblHistMesAnt1">Resultado Sep-26</span>
-                            <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarTituloMesAnt1)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarTituloMesAnt1)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
                         </div>
                         <div class="d-flex align-items-center justify-content-center gap-1">
                             <div id="valHistMesAnt1" class="historico-val text-info">59.6%</div>
-                            <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarValMesAnt1)" title="Editar porcentaje"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarValMesAnt1)" title="Editar porcentaje"><i class="fa-solid fa-pen"></i></button>
                         </div>
                     </div>
 
                     <div class="historico-card">
                         <div class="historico-title">
                             <span id="lblHistMesAnt2">Resultado Oct-26</span>
-                            <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarTituloMesAnt2)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarTituloMesAnt2)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
                         </div>
                         <div class="d-flex align-items-center justify-content-center gap-1">
                             <div id="valHistMesAnt2" class="historico-val text-success">63%</div>
-                            <button class="btn-edit-card" onclick="verificarPermisoYEjecutar(editarValMesAnt2)" title="Editar porcentaje"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card admin-only d-none" onclick="verificarPermisoYEjecutar(editarValMesAnt2)" title="Editar porcentaje"><i class="fa-solid fa-pen"></i></button>
                         </div>
                     </div>
 
                     <div class="acum-card-general">
                         <div class="acum-card-header">
                             <span id="lblAcumGenTitulo">ACUM NOVIEMBRE</span>
-                            <button class="btn-edit-card ms-1 text-primary" onclick="verificarPermisoYEjecutar(editarTituloAcumGeneral)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card ms-1 text-primary admin-only d-none" onclick="verificarPermisoYEjecutar(editarTituloAcumGeneral)" title="Editar texto de tarjeta"><i class="fa-solid fa-pen"></i></button>
                         </div>
                         <div class="d-flex align-items-center justify-content-center gap-2 px-2 py-1">
                             <div id="valAcumGenVal" class="acum-card-body">77,87%</div>
-                            <button class="btn-edit-card text-primary fs-6" onclick="verificarPermisoYEjecutar(editarAcumuladoGeneralFijo)" title="Editar o Fijar valor acumulado"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-edit-card text-primary fs-6 admin-only d-none" onclick="verificarPermisoYEjecutar(editarAcumuladoGeneralFijo)" title="Editar o Fijar valor acumulado"><i class="fa-solid fa-pen"></i></button>
                         </div>
                     </div>
                 </div>
@@ -301,7 +295,7 @@
         </div>
     </div>
 
-    <!-- MODALES DE DEFECTOS -->
+    <!-- MODALES -->
     <div class="modal fade" id="modalTopDia" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -317,7 +311,7 @@
                                 <th>#</th>
                                 <th>Descripción del Defecto</th>
                                 <th class="text-end">Cantidad</th>
-                                <th class="text-center" style="width: 50px;">Acción</th>
+                                <th class="text-center admin-only d-none" style="width: 50px;">Acción</th>
                             </tr>
                         </thead>
                         <tbody id="bodyTopDia"></tbody>
@@ -382,13 +376,43 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
+    <div class="modal fade" id="modalRespaldos" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i> Respaldos en Nube</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="small text-muted">Se crean automáticamente antes de borrar un mes, año o modelo.</span>
+                        <button class="btn btn-sm btn-outline-primary fw-bold" onclick="verificarPermisoYEjecutar(() => window.crearRespaldoManual(true))">
+                            <i class="fa-solid fa-camera me-1"></i> Crear Respaldo Ahora
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Fecha / Hora</th>
+                                    <th>Motivo</th>
+                                    <th class="text-end">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bodyRespaldos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- FIREBASE NUBE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
-        import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, setDoc, collection, query, orderBy, limit, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDxXpiQdfQLlHetjd_3uPGB1w8_G04hrVs",
@@ -406,7 +430,7 @@
         const defaultData = {
             "RAIDER": {
                 "2026": {
-                    "Noviembre": { fechasTexto: "01 Noviembre", meta: 80, pdDirecto: {}, defectos: {}, acumFijo: null }
+                    "Noviembre": { fechasTexto: "01 Noviembre", meta: 80, pdDirecto: {}, defectos: {}, acumFijo: null, mesAnteriorFijo: null }
                 }
             }
         };
@@ -429,38 +453,65 @@
             }
         };
 
-        window.storeData = defaultData;
-        window.storeGeneralData = defaultGeneralData;
-        window.anosGuardados = defaultAnos;
+        window.storeData = structuredClone(defaultData);
+        window.storeGeneralData = structuredClone(defaultGeneralData);
+        window.anosGuardados = [...defaultAnos];
         window.db = db;
         window.doc = doc;
         window.setDoc = setDoc;
 
-        let primeraCarga = true;
-        
+        let nubeLista = false;
+
+        function esObjetoNoVacio(obj) {
+            return obj && typeof obj === "object" && Object.keys(obj).length > 0;
+        }
+
+        function deepMerge(base, incoming) {
+            const out = structuredClone(base || {});
+            if (!incoming || typeof incoming !== "object") return out;
+            Object.keys(incoming).forEach(k => {
+                const v = incoming[k];
+                if (Array.isArray(v)) {
+                    out[k] = [...v];
+                } else if (v && typeof v === "object") {
+                    out[k] = deepMerge(out[k] && typeof out[k] === "object" ? out[k] : {}, v);
+                } else {
+                    out[k] = v;
+                }
+            });
+            return out;
+        }
+
         onSnapshot(doc(db, "taskforce_app", "main_dashboard"), (docSnap) => {
             const cloudBadge = document.getElementById('cloudStatus');
             if (docSnap.exists()) {
-                const cloudContent = docSnap.data();
-                if(cloudContent.storeData) window.storeData = cloudContent.storeData;
-                if(cloudContent.storeGeneralData) window.storeGeneralData = cloudContent.storeGeneralData;
-                if(cloudContent.anosGuardados) window.anosGuardados = cloudContent.anosGuardados;
+                const cloudContent = docSnap.data() || {};
+                if (esObjetoNoVacio(cloudContent.storeData)) {
+                    window.storeData = deepMerge(cloudContent.storeData, window.storeData);
+                    window.storeData = cloudContent.storeData;
+                }
+                if (esObjetoNoVacio(cloudContent.storeGeneralData)) {
+                    window.storeGeneralData = cloudContent.storeGeneralData;
+                }
+                if (Array.isArray(cloudContent.anosGuardados) && cloudContent.anosGuardados.length > 0) {
+                    window.anosGuardados = cloudContent.anosGuardados;
+                }
+                nubeLista = true;
 
                 if (cloudBadge) {
                     cloudBadge.className = "cloud-badge bg-success text-white";
                     cloudBadge.innerHTML = `<i class="fa-solid fa-cloud me-1"></i> En línea`;
                 }
             } else {
-                window.sincronizarConNube();
+                nubeLista = false;
+                if (cloudBadge) {
+                    cloudBadge.className = "cloud-badge bg-info text-dark";
+                    cloudBadge.innerHTML = `<i class="fa-solid fa-cloud-exclamation me-1"></i> Sin doc inicial`;
+                }
             }
 
             window.poblarSelectAnos();
             window.poblarSelectModelos();
-
-            if (primeraCarga) {
-                primeraCarga = false;
-            }
-
             window.cargarDatosVista();
         }, (error) => {
             console.error("Modo local activo:", error);
@@ -471,27 +522,136 @@
             }
         });
 
-        window.sincronizarConNube = async function() {
+        window.crearRespaldoNube = async function(motivo = "Respaldo automático") {
             try {
+                const id = new Date().toISOString().replace(/[:.]/g, "-");
+                await setDoc(doc(db, "taskforce_backups", id), {
+                    motivo,
+                    creadoEn: new Date().toISOString(),
+                    storeData: window.storeData,
+                    storeGeneralData: window.storeGeneralData,
+                    anosGuardados: window.anosGuardados
+                });
+                return true;
+            } catch (e) {
+                console.error("Error creando respaldo:", e);
+                return false;
+            }
+        };
+
+        window.crearRespaldoManual = async function(mostrarAlerta = false) {
+            const ok = await window.crearRespaldoNube("Manual");
+            if (mostrarAlerta) {
+                alert(ok ? "✅ Respaldo creado en la nube." : "❌ No se pudo crear el respaldo.");
+                await window.listarRespaldosNube();
+            }
+        };
+
+        window.listarRespaldosNube = async function() {
+            const body = document.getElementById("bodyRespaldos");
+            body.innerHTML = `<tr><td colspan="3" class="text-center text-muted">Cargando respaldos...</td></tr>`;
+            try {
+                const q = query(collection(db, "taskforce_backups"), orderBy("creadoEn", "desc"), limit(15));
+                const snap = await getDocs(q);
+                if (snap.empty) {
+                    body.innerHTML = `<tr><td colspan="3" class="text-center text-muted">No hay respaldos registrados.</td></tr>`;
+                    return;
+                }
+                body.innerHTML = "";
+                snap.forEach(d => {
+                    const data = d.data();
+                    const fechaFmt = new Date(data.creadoEn || Date.now()).toLocaleString();
+                    body.innerHTML += `
+                        <tr>
+                            <td class="small fw-bold">${fechaFmt}</td>
+                            <td class="small">${data.motivo || "Respaldo"}</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-warning fw-bold text-dark" onclick="verificarPermisoYEjecutar(() => window.restaurarRespaldoNube('${d.id}'))">
+                                    <i class="fa-solid fa-rotate-left me-1"></i> Restaurar
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            } catch (e) {
+                console.error(e);
+                body.innerHTML = `<tr><td colspan="3" class="text-center text-danger">Error al consultar respaldos.</td></tr>`;
+            }
+        };
+
+        window.restaurarRespaldoNube = async function(docId) {
+            if (!confirm("¿Restaurar este respaldo y sobrescribir el estado actual?")) return;
+            try {
+                const snap = await getDoc(doc(db, "taskforce_backups", docId));
+                if (!snap.exists()) return alert("El respaldo no existe.");
+                await window.crearRespaldoNube("Pre-restauración");
+                const data = snap.data();
+                if (esObjetoNoVacio(data.storeData)) window.storeData = data.storeData;
+                if (esObjetoNoVacio(data.storeGeneralData)) window.storeGeneralData = data.storeGeneralData;
+                if (Array.isArray(data.anosGuardados) && data.anosGuardados.length > 0) window.anosGuardados = data.anosGuardados;
+
+                await setDoc(doc(db, "taskforce_app", "main_dashboard"), {
+                    storeData: window.storeData,
+                    storeGeneralData: window.storeGeneralData,
+                    anosGuardados: window.anosGuardados,
+                    ultimaActualizacion: new Date().toISOString()
+                });
+                window.poblarSelectAnos();
+                window.poblarSelectModelos();
+                window.cargarDatosVista();
+                bootstrap.Modal.getInstance(document.getElementById("modalRespaldos"))?.hide();
+                alert("✅ Respaldo restaurado correctamente.");
+            } catch (e) {
+                console.error(e);
+                alert("❌ Error al restaurar respaldo.");
+            }
+        };
+
+        // Fusiona con lo que ya exista en Firestore para no perder modelos/meses de otras sesiones
+        window.sincronizarConNube = async function(reemplazoTotal = false) {
+            try {
+                let storeParaGuardar = window.storeData;
+                let generalParaGuardar = window.storeGeneralData;
+                let anosParaGuardar = [...new Set([...(window.anosGuardados || [])])].sort();
+
+                if (!reemplazoTotal) {
+                    const actualSnap = await getDoc(doc(db, "taskforce_app", "main_dashboard"));
+                    if (actualSnap.exists()) {
+                        const remoto = actualSnap.data() || {};
+                        if (esObjetoNoVacio(remoto.storeData)) {
+                            storeParaGuardar = deepMerge(remoto.storeData, window.storeData);
+                        }
+                        if (esObjetoNoVacio(remoto.storeGeneralData)) {
+                            generalParaGuardar = deepMerge(remoto.storeGeneralData, window.storeGeneralData);
+                        }
+                        if (Array.isArray(remoto.anosGuardados)) {
+                            anosParaGuardar = [...new Set([...remoto.anosGuardados, ...anosParaGuardar])].sort();
+                        }
+                        window.storeData = storeParaGuardar;
+                        window.storeGeneralData = generalParaGuardar;
+                        window.anosGuardados = anosParaGuardar;
+                    }
+                }
+
                 let selM = document.getElementById('selModeloCtrl').value;
                 let selA = document.getElementById('selAnoCtrl').value;
                 let selMes = document.getElementById('selMesCtrl').value;
                 let selDia = document.getElementById('numDiaCtrl').value;
 
                 await setDoc(doc(db, "taskforce_app", "main_dashboard"), {
-                    storeData: window.storeData,
-                    storeGeneralData: window.storeGeneralData,
-                    anosGuardados: window.anosGuardados,
+                    storeData: storeParaGuardar,
+                    storeGeneralData: generalParaGuardar,
+                    anosGuardados: anosParaGuardar,
                     seleccionActual: { modelo: selM, ano: selA, mes: selMes, dia: selDia },
                     ultimaActualizacion: new Date().toISOString()
-                });
+                }, { merge: true });
+                nubeLista = true;
             } catch (e) {
                 console.error("Error de sync:", e);
             }
         };
     </script>
 
-    <!-- LÓGICA 100% MANUAL Y CORREGIDA -->
+    <!-- LÓGICA -->
     <script>
         Chart.register(ChartDataLabels);
 
@@ -502,12 +662,32 @@
 
         const mesesOrden = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
+        function aplicarVisibilidadPermisos() {
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('d-none', !usuarioAutorizado);
+            });
+            const fechaInput = document.getElementById('txtFechaBoard');
+            if (fechaInput) fechaInput.readOnly = !usuarioAutorizado;
+
+            const btnAuth = document.getElementById('btnAuthToggle');
+            if (btnAuth) {
+                btnAuth.innerHTML = usuarioAutorizado
+                    ? `<i class="fa-solid fa-right-from-bracket me-1"></i> Salir`
+                    : `<i class="fa-solid fa-key me-1"></i> Autorizarse`;
+            }
+        }
+
+        function abrirModalRespaldos() {
+            if (window.listarRespaldosNube) window.listarRespaldosNube();
+            new bootstrap.Modal(document.getElementById('modalRespaldos')).show();
+        }
+
         function solicitarAutorizacion() {
             if (usuarioAutorizado) {
-                if (confirm("¿Deseas cerrar la sesión de permisos?")) {
+                if (confirm("¿Deseas cerrar la sesión de edición y volver a vista de consulta?")) {
                     usuarioAutorizado = false;
+                    aplicarVisibilidadPermisos();
                     actualizarBadgeAuth();
-                    alert("Modo Lectura activado.");
                 }
                 return;
             }
@@ -515,6 +695,7 @@
             let pinIngresado = prompt("🔒 Ingresa la clave de autorización de Calidad:");
             if (pinIngresado === PIN_AUTORIZADO) {
                 usuarioAutorizado = true;
+                aplicarVisibilidadPermisos();
                 actualizarBadgeAuth();
                 alert("✅ ¡Acceso Autorizado!");
             } else if (pinIngresado !== null) {
@@ -524,13 +705,9 @@
 
         function actualizarBadgeAuth() {
             let badge = document.getElementById('authBadge');
-            if (usuarioAutorizado) {
-                badge.className = "badge bg-success me-1";
-                badge.innerHTML = `<i class="fa-solid fa-lock-open me-1"></i> Autorizado`;
-            } else {
-                badge.className = "badge bg-secondary me-1";
-                badge.innerHTML = `<i class="fa-solid fa-lock me-1"></i> Lectura`;
-            }
+            if (!badge) return;
+            badge.className = "badge bg-success me-1 admin-only" + (usuarioAutorizado ? "" : " d-none");
+            badge.innerHTML = `<i class="fa-solid fa-lock-open me-1"></i> Autorizado`;
         }
 
         function verificarPermisoYEjecutar(funcionCallback) {
@@ -538,6 +715,7 @@
                 let pin = prompt("🔒 Acción protegida. Ingresa la clave:");
                 if (pin === PIN_AUTORIZADO) {
                     usuarioAutorizado = true;
+                    aplicarVisibilidadPermisos();
                     actualizarBadgeAuth();
                     funcionCallback();
                 } else if (pin !== null) {
@@ -551,195 +729,10 @@
         document.addEventListener("DOMContentLoaded", function() {
             poblarSelectAnos();
             poblarSelectModelos();
+            aplicarVisibilidadPermisos();
             actualizarBadgeAuth();
             cargarDatosVista();
         });
-
-        /* LECTOR DE EXCEL MANUAL DIRECTO Y EXACTO */
-        function procesarArchivoExcel(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
-                    let totalFilasProcesadas = 0;
-                    let nuevoModeloDetectado = null;
-
-                    workbook.SheetNames.forEach(sheetName => {
-                        const worksheet = workbook.Sheets[sheetName];
-                        const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: false, header: 1 });
-                        const rawJsonData = XLSX.utils.sheet_to_json(worksheet, { raw: true, header: 1 });
-
-                        if (jsonData.length < 2) return;
-
-                        let colFecha = -1, colModelo = -1, colPD = -1;
-
-                        // BUSCAR SI EXISTE CELDA DE ACUMULADO FIJO EN EL EXCEL
-                        let acumuladoFijoExcel = null;
-                        for (let r = 0; r < jsonData.length; r++) {
-                            let row = jsonData[r];
-                            if(!row) continue;
-                            row.forEach((cell, idx) => {
-                                let txt = String(cell).toLowerCase().trim();
-                                if (txt.includes("acumulado") || txt.includes("pd acum")) {
-                                    let celdaSiguiente = row[idx + 1] || row[idx + 2];
-                                    if (celdaSiguiente !== undefined && celdaSiguiente !== null) {
-                                        let valAc = parseFloat(String(celdaSiguiente).replace('%', '').replace(',', '.'));
-                                        if (!isNaN(valAc)) {
-                                            acumuladoFijoExcel = valAc <= 1.0 && valAc > 0 ? parseFloat((valAc * 100).toFixed(2)) : parseFloat(valAc.toFixed(2));
-                                        }
-                                    }
-                                }
-                            });
-                        }
-
-                        for (let r = 0; r < Math.min(jsonData.length, 10); r++) {
-                            let row = jsonData[r];
-                            if(!row) continue;
-
-                            row.forEach((cell, idx) => {
-                                let text = String(cell).toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                                if (text.includes("fecha") || text.includes("periodo")) colFecha = idx;
-                                if (text.includes("modelo")) colModelo = idx;
-                                if (text.includes("% pd") || text.includes("% paso") || text.includes("paso directo") || text.includes("pd")) colPD = idx;
-                            });
-                        }
-
-                        let modeloPestana = sheetName.trim();
-                        let modeloPestanaUpper = modeloPestana.toUpperCase();
-                        let esGeneralSheet = modeloPestanaUpper.includes("GENERAL") || modeloPestanaUpper.includes("PASO DIRECTO") || modeloPestanaUpper.includes("ACUMULADO");
-                        if (esGeneralSheet) {
-                            modeloPestana = "GENERAL";
-                        }
-
-                        for (let i = 1; i < jsonData.length; i++) {
-                            let row = jsonData[i];
-                            let rawRow = rawJsonData[i];
-                            if (!row || row.length === 0) continue;
-                            
-                            let valFecha = row[colFecha];
-                            let rawValFecha = rawRow ? rawRow[colFecha] : valFecha;
-                            if (!valFecha || String(valFecha).trim() === "") continue;
-
-                            let fechaStr = String(valFecha).trim();
-                            let modeloStr = colModelo !== -1 && row[colModelo] ? String(row[colModelo]).trim() : modeloPestana;
-
-                            if (modeloStr === "" || modeloStr.toUpperCase() === "UNDEFINED") modeloStr = modeloPestana;
-                            if (modeloStr.toUpperCase() === "GENERAL" || esGeneralSheet) modeloStr = "GENERAL";
-
-                            let valPDStr = colPD !== -1 && row[colPD] !== undefined ? String(row[colPD]).trim() : "";
-
-                            let dia, mesNum, ano;
-                            if (rawValFecha instanceof Date) {
-                                dia = rawValFecha.getDate();
-                                mesNum = rawValFecha.getMonth() + 1;
-                                ano = rawValFecha.getFullYear();
-                            } else if (!isNaN(rawValFecha) && Number(rawValFecha) > 30000) {
-                                let excelDate = new Date((Number(rawValFecha) - (25567 + 2)) * 86400 * 1000);
-                                dia = excelDate.getUTCDate();
-                                mesNum = excelDate.getUTCMonth() + 1;
-                                ano = excelDate.getUTCFullYear();
-                            } else if (fechaStr.includes('/') || fechaStr.includes('-')) {
-                                let partes = fechaStr.split(/[\/\-]/);
-                                if (partes.length === 3) {
-                                    if (partes[0].length === 4) {
-                                        ano = partes[0]; mesNum = parseInt(partes[1]); dia = parseInt(partes[2]);
-                                    } else {
-                                        dia = parseInt(partes[0]); mesNum = parseInt(partes[1]); ano = partes[2];
-                                        if (ano.length === 2) ano = "20" + ano;
-                                    }
-                                }
-                            }
-
-                            if (!dia || !mesNum || !ano || isNaN(mesNum) || mesNum < 1 || mesNum > 12) continue;
-
-                            let mesNombre = mesesOrden[mesNum - 1];
-                            let anoStr = String(ano);
-
-                            if (!window.anosGuardados.includes(anoStr)) {
-                                window.anosGuardados.push(anoStr);
-                                window.anosGuardados.sort();
-                            }
-
-                            if (valPDStr === "") {
-                                if (modeloStr.toUpperCase() !== "GENERAL") {
-                                    if (window.storeData[modeloStr]?.[anoStr]?.[mesNombre]?.pdDirecto) {
-                                        delete window.storeData[modeloStr][anoStr][mesNombre].pdDirecto[dia];
-                                    }
-                                } else {
-                                    if (window.storeGeneralData[anoStr]?.[mesNombre]?.pdDirecto) {
-                                        delete window.storeGeneralData[anoStr][mesNombre].pdDirecto[dia];
-                                    }
-                                }
-                                continue;
-                            }
-
-                            let pdRaw = parseFloat(valPDStr.replace('%', '').replace(',', '.'));
-                            if (isNaN(pdRaw)) continue;
-
-                            let pdVal = pdRaw <= 1.0 && pdRaw > 0 ? parseFloat((pdRaw * 100).toFixed(2)) : parseFloat(pdRaw.toFixed(2));
-
-                            if (modeloStr.toUpperCase() !== "GENERAL") {
-                                if (!window.storeData[modeloStr]) {
-                                    window.storeData[modeloStr] = {};
-                                    nuevoModeloDetectado = modeloStr;
-                                }
-                                if (!window.storeData[modeloStr][anoStr]) window.storeData[modeloStr][anoStr] = {};
-                                if (!window.storeData[modeloStr][anoStr][mesNombre]) {
-                                    window.storeData[modeloStr][anoStr][mesNombre] = { fechasTexto: `01 ${mesNombre}`, meta: 80, pdDirecto: {}, defectos: {}, acumFijo: null };
-                                }
-                                let nodoM = window.storeData[modeloStr][anoStr][mesNombre];
-                                if(!nodoM.pdDirecto) nodoM.pdDirecto = {};
-
-                                nodoM.pdDirecto[dia] = pdVal;
-
-                                if (acumuladoFijoExcel !== null) {
-                                    nodoM.acumFijo = acumuladoFijoExcel.toFixed(2).replace('.', ',') + '%';
-                                }
-                            } else {
-                                if (!window.storeGeneralData[anoStr]) window.storeGeneralData[anoStr] = {};
-                                if (!window.storeGeneralData[anoStr][mesNombre]) {
-                                    window.storeGeneralData[anoStr][mesNombre] = { fechasTexto: `01 ${mesNombre}`, meta: 80, pdDirecto: {}, acumFijo: null };
-                                }
-                                let nodoG = window.storeGeneralData[anoStr][mesNombre];
-                                if(!nodoG.pdDirecto) nodoG.pdDirecto = {};
-
-                                nodoG.pdDirecto[dia] = pdVal;
-
-                                if (acumuladoFijoExcel !== null) {
-                                    nodoG.acumFijo = acumuladoFijoExcel.toFixed(2).replace('.', ',') + '%';
-                                }
-                            }
-
-                            totalFilasProcesadas++;
-                        }
-                    });
-
-                    if (totalFilasProcesadas === 0) return alert("No se encontraron registros válidos en el archivo.");
-
-                    poblarSelectModelos();
-                    poblarSelectAnos();
-
-                    if (nuevoModeloDetectado) {
-                        document.getElementById('selModeloCtrl').value = nuevoModeloDetectado;
-                    }
-
-                    cargarDatosVista();
-
-                    if (window.sincronizarConNube) window.sincronizarConNube();
-                    alert(`✅ ¡Importación Exitosa! Registros cargados exactamente.`);
-
-                } catch (err) {
-                    console.error(err);
-                    alert("❌ Error al leer el archivo Excel.");
-                }
-            };
-            reader.readAsArrayBuffer(file);
-            event.target.value = ""; 
-        }
 
         function cambiarModoVista(nuevoModo) {
             window.modoVistaActual = nuevoModo;
@@ -748,7 +741,6 @@
             document.getElementById('tabGeneral').classList.toggle('active', nuevoModo === 'GENERAL');
 
             document.getElementById('colModeloCtrl').classList.toggle('d-none', nuevoModo === 'GENERAL');
-            document.getElementById('btnDefectosTop').classList.toggle('d-none', nuevoModo === 'GENERAL');
             document.getElementById('btnResumenDefectosTop').classList.toggle('d-none', nuevoModo === 'GENERAL');
             
             document.getElementById('rowModeloBoard').classList.toggle('d-none', nuevoModo === 'GENERAL');
@@ -771,6 +763,7 @@
             }
 
             cargarDatosVista();
+            aplicarVisibilidadPermisos();
         }
 
         function poblarSelectAnos() {
@@ -816,7 +809,7 @@
             }
         }
 
-        function eliminarAnoActual() {
+        async function eliminarAnoActual() {
             let selA = document.getElementById('selAnoCtrl');
             let anoActual = selA.value;
             
@@ -825,6 +818,7 @@
             }
 
             if (confirm(`¿Estás seguro de eliminar por completo el año "${anoActual}"?`)) {
+                if (window.crearRespaldoNube) await window.crearRespaldoNube(`Antes de eliminar año ${anoActual}`);
                 let index = window.anosGuardados.indexOf(anoActual);
                 if (index !== -1) {
                     window.anosGuardados.splice(index, 1);
@@ -838,7 +832,7 @@
                     }
                 });
                 poblarSelectAnos();
-                if(window.sincronizarConNube) window.sincronizarConNube();
+                if(window.sincronizarConNube) await window.sincronizarConNube(true);
                 cargarDatosVista();
                 alert(`🗑️ Año "${anoActual}" eliminado correctamente.`);
             }
@@ -858,7 +852,7 @@
         function crearNuevoModelo() {
             let nombre = prompt("Nombre del nuevo modelo:");
             if(nombre && nombre.trim() !== "") {
-                nombre = nombre.trim();
+                nombre = nombre.trim().toUpperCase();
                 if(!window.storeData[nombre]) {
                     window.storeData[nombre] = {};
                     poblarSelectModelos();
@@ -873,19 +867,19 @@
             let mViejo = selM.value;
             let mNuevo = prompt("Nuevo nombre para el modelo:", mViejo);
             if(mNuevo && mNuevo.trim() !== "" && mNuevo !== mViejo) {
-                mNuevo = mNuevo.trim();
+                mNuevo = mNuevo.trim().toUpperCase();
                 if(!window.storeData[mNuevo]) {
                     window.storeData[mNuevo] = window.storeData[mViejo];
                     delete window.storeData[mViejo];
                     poblarSelectModelos();
                     selM.value = mNuevo;
-                    if(window.sincronizarConNube) window.sincronizarConNube();
+                    if(window.sincronizarConNube) window.sincronizarConNube(true);
                     cargarDatosVista();
                 }
             }
         }
 
-        function eliminarModeloActual() {
+        async function eliminarModeloActual() {
             let selM = document.getElementById('selModeloCtrl');
             let mActual = selM.value;
             let keys = Object.keys(window.storeData || {});
@@ -895,9 +889,10 @@
             }
 
             if (confirm(`¿Estás seguro de eliminar por completo el modelo "${mActual}" y todos sus datos?`)) {
+                if (window.crearRespaldoNube) await window.crearRespaldoNube(`Antes de eliminar modelo ${mActual}`);
                 delete window.storeData[mActual];
                 poblarSelectModelos();
-                if(window.sincronizarConNube) window.sincronizarConNube();
+                if(window.sincronizarConNube) await window.sincronizarConNube(true);
                 cargarDatosVista();
                 alert(`🗑️ Modelo "${mActual}" eliminado correctamente.`);
             }
@@ -1046,7 +1041,6 @@
                 document.getElementById('lblAcumGenTitulo').innerText = nodoG.acumLbl || `ACUM ${mes.toUpperCase()}`;
                 
                 let vectorData = new Array(32).fill(null);
-
                 for(let d = 1; d <= 31; d++) {
                     if(nodoG.pdDirecto && nodoG.pdDirecto[d] !== undefined) {
                         vectorData[d] = nodoG.pdDirecto[d];
@@ -1080,7 +1074,7 @@
 
                 renderizarGrafico('bar', labelsDias, datasetBarras, datasetMeta);
 
-            } else { // VISTA MODELO
+            } else {
                 let nodoM = obtenerNodoModelo();
                 let m = document.getElementById('selModeloCtrl').value;
                 document.getElementById('txtModeloBoard').value = m;
@@ -1092,7 +1086,6 @@
 
                 let vectorData = new Array(32).fill(null);
                 let cnt = 0;
-
                 for(let d = 1; d <= 31; d++) {
                     if(nodoM.pdDirecto && nodoM.pdDirecto[d] !== undefined) {
                         vectorData[d] = nodoM.pdDirecto[d];
@@ -1160,17 +1153,13 @@
         }
 
         function cambiarSeleccionGlobal() {
-            if(window.sincronizarConNube) window.sincronizarConNube();
             cargarDatosVista();
         }
 
         function actualizarDiaSeleccionado() {
             let dia = document.getElementById('numDiaCtrl').value;
             let mes = document.getElementById('selMesCtrl').value;
-            if(dia) {
-                let nuevaFechaTexto = `${dia} ${mes}`;
-                document.getElementById('txtFechaBoard').value = nuevaFechaTexto;
-            }
+            if(dia) document.getElementById('txtFechaBoard').value = `${dia} ${mes}`;
         }
 
         function guardarDatoDia() {
@@ -1178,21 +1167,15 @@
             let pdValInput = document.getElementById('numPDValCtrl').value.trim();
 
             if(isNaN(dia) || dia < 1 || dia > 31) return alert("Día inválido.");
-
-            if (pdValInput === "") {
-                borrarDatoDia();
-                return;
-            }
+            if (pdValInput === "") return borrarDatoDia();
 
             let valPD = parseFloat(pdValInput.replace(',', '.'));
             if(isNaN(valPD) || valPD < 0 || valPD > 100) return alert("Porcentaje inválido.");
 
             if (window.modoVistaActual === 'GENERAL') {
-                let nodoG = obtenerNodoGeneral();
-                nodoG.pdDirecto[dia] = valPD;
+                obtenerNodoGeneral().pdDirecto[dia] = valPD;
             } else {
-                let nodoM = obtenerNodoModelo();
-                nodoM.pdDirecto[dia] = valPD;
+                obtenerNodoModelo().pdDirecto[dia] = valPD;
             }
 
             if(window.sincronizarConNube) window.sincronizarConNube();
@@ -1214,7 +1197,7 @@
                 if(nodoM.defectos && nodoM.defectos[dia] !== undefined) delete nodoM.defectos[dia];
             }
 
-            if(window.sincronizarConNube) window.sincronizarConNube();
+            if(window.sincronizarConNube) window.sincronizarConNube(true);
             document.getElementById('numPDValCtrl').value = "";
             cargarDatosVista();
             alert(`🗑️ Datos del día ${dia} borrados.`);
@@ -1223,13 +1206,8 @@
         function guardarMeta() {
             let val = parseFloat(document.getElementById('numMetaCtrl').value);
             if(isNaN(val) || val < 0 || val > 100) return alert("Meta inválida.");
-            
-            if (window.modoVistaActual === 'GENERAL') {
-                obtenerNodoGeneral().meta = val;
-            } else {
-                obtenerNodoModelo().meta = val;
-            }
-
+            if (window.modoVistaActual === 'GENERAL') obtenerNodoGeneral().meta = val;
+            else obtenerNodoModelo().meta = val;
             if(window.sincronizarConNube) window.sincronizarConNube();
             cargarDatosVista();
             alert("✅ Meta actualizada.");
@@ -1237,17 +1215,15 @@
 
         function guardarFechaTexto() {
             let texto = document.getElementById('txtFechaBoard').value;
-            if(window.modoVistaActual === 'GENERAL') {
-                obtenerNodoGeneral().fechasTexto = texto;
-            } else {
-                obtenerNodoModelo().fechasTexto = texto;
-            }
+            if(window.modoVistaActual === 'GENERAL') obtenerNodoGeneral().fechasTexto = texto;
+            else obtenerNodoModelo().fechasTexto = texto;
             if(window.sincronizarConNube) window.sincronizarConNube();
             alert("✅ Fecha actualizada.");
         }
 
-        function limpiarNodoActual() {
+        async function limpiarNodoActual() {
             if(confirm("¿Seguro de borrar los datos de este mes?")) {
+                if (window.crearRespaldoNube) await window.crearRespaldoNube("Antes de limpiar mes");
                 if(window.modoVistaActual === 'GENERAL') {
                     let nodoG = obtenerNodoGeneral();
                     nodoG.pdDirecto = {};
@@ -1258,115 +1234,63 @@
                     nodoM.defectos = {};
                     nodoM.acumFijo = null;
                 }
-                if(window.sincronizarConNube) window.sincronizarConNube();
+                if(window.sincronizarConNube) await window.sincronizarConNube(true);
                 cargarDatosVista();
             }
         }
 
-        /* --- FUNCIONES DE EDICIÓN MANUAL DE TARJETAS Y ACUMULADOS --- */
-
         function editarAcumuladoModeloManual() {
             let nodoM = obtenerNodoModelo();
-            let actual = document.getElementById('txtAcumuladoMes').innerText;
-            let val = prompt("Ingresa el % Acumulado del Mes para este Modelo (ej: 77,87%):", actual);
+            let val = prompt("Ingresa el % Acumulado del Mes para este Modelo (ej: 77,87%):", document.getElementById('txtAcumuladoMes').innerText);
             if(val !== null) {
                 nodoM.acumFijo = val.trim() === "" ? null : val.trim();
                 if(window.sincronizarConNube) window.sincronizarConNube();
                 cargarDatosVista();
             }
         }
-
         function editarTituloAnoAnt() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('lblHistAnoAnt').innerText;
-            let val = prompt("Modificar título de la tarjeta de año anterior:", actual);
-            if(val !== null) {
-                nodoG.resAnoAntLbl = val.trim() === "" ? null : val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar título de la tarjeta de año anterior:", document.getElementById('lblHistAnoAnt').innerText);
+            if(val !== null) { nodoG.resAnoAntLbl = val.trim() || null; if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarValAnoAnt() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('valHistAnoAnt').innerText;
-            let val = prompt("Modificar valor de año anterior (ej. 79.04%):", actual);
-            if(val !== null) {
-                nodoG.resAnoAntVal = val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar valor de año anterior (ej. 79.04%):", document.getElementById('valHistAnoAnt').innerText);
+            if(val !== null) { nodoG.resAnoAntVal = val.trim(); if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarTituloMesAnt1() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('lblHistMesAnt1').innerText;
-            let val = prompt("Modificar título del primer mes anterior:", actual);
-            if(val !== null) {
-                nodoG.resMesAnt1Lbl = val.trim() === "" ? null : val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar título del primer mes anterior:", document.getElementById('lblHistMesAnt1').innerText);
+            if(val !== null) { nodoG.resMesAnt1Lbl = val.trim() || null; if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarValMesAnt1() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('valHistMesAnt1').innerText;
-            let val = prompt("Modificar porcentaje del primer mes anterior:", actual);
-            if(val !== null) {
-                nodoG.resMesAnt1Val = val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar porcentaje del primer mes anterior:", document.getElementById('valHistMesAnt1').innerText);
+            if(val !== null) { nodoG.resMesAnt1Val = val.trim(); if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarTituloMesAnt2() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('lblHistMesAnt2').innerText;
-            let val = prompt("Modificar título del segundo mes anterior:", actual);
-            if(val !== null) {
-                nodoG.resMesAnt2Lbl = val.trim() === "" ? null : val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar título del segundo mes anterior:", document.getElementById('lblHistMesAnt2').innerText);
+            if(val !== null) { nodoG.resMesAnt2Lbl = val.trim() || null; if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarValMesAnt2() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('valHistMesAnt2').innerText;
-            let val = prompt("Modificar porcentaje del segundo mes anterior:", actual);
-            if(val !== null) {
-                nodoG.resMesAnt2Val = val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar porcentaje del segundo mes anterior:", document.getElementById('valHistMesAnt2').innerText);
+            if(val !== null) { nodoG.resMesAnt2Val = val.trim(); if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarTituloAcumGeneral() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('lblAcumGenTitulo').innerText;
-            let val = prompt("Modificar título de la tarjeta de Acumulado:", actual);
-            if(val !== null) {
-                nodoG.acumLbl = val.trim() === "" ? null : val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Modificar título de la tarjeta de Acumulado:", document.getElementById('lblAcumGenTitulo').innerText);
+            if(val !== null) { nodoG.acumLbl = val.trim() || null; if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarAcumuladoGeneralFijo() {
             let nodoG = obtenerNodoGeneral();
-            let actual = document.getElementById('valAcumGenVal').innerText;
-            let val = prompt("Ingresa el porcentaje acumulado (ej: 77,87%):", actual);
-            if(val !== null) {
-                nodoG.acumFijo = val.trim() === "" ? null : val.trim();
-                if(window.sincronizarConNube) window.sincronizarConNube();
-                cargarDatosVista();
-            }
+            let val = prompt("Ingresa el porcentaje acumulado (ej: 77,87%):", document.getElementById('valAcumGenVal').innerText);
+            if(val !== null) { nodoG.acumFijo = val.trim() || null; if(window.sincronizarConNube) window.sincronizarConNube(); cargarDatosVista(); }
         }
-
         function editarAcumuladoMesAnterior() {
             let nodoM = obtenerNodoModelo();
-            let valActual = nodoM.mesAnteriorFijo !== null && nodoM.mesAnteriorFijo !== undefined ? nodoM.mesAnteriorFijo : "";
+            let valActual = nodoM.mesAnteriorFijo ?? "";
             let nuevoVal = prompt("Fijar porcentaje acumulado del mes anterior para este modelo:", valActual);
             if(nuevoVal !== null) {
                 if(nuevoVal.trim() === "") nodoM.mesAnteriorFijo = null;
@@ -1379,12 +1303,10 @@
             }
         }
 
-        /* DEFECTOS */
         function abrirModalRegistrarDefectos() {
             let m = document.getElementById('selModeloCtrl').value;
             let a = document.getElementById('selAnoCtrl').value;
             let mes = document.getElementById('selMesCtrl').value;
-
             document.getElementById('regDefInfo').value = `${m} (${a} - ${mes})`;
             document.getElementById('regDefDia').value = document.getElementById('numDiaCtrl').value;
             new bootstrap.Modal(document.getElementById('modalRegDefectos')).show();
@@ -1394,13 +1316,11 @@
             let dia = parseInt(document.getElementById('regDefDia').value);
             let nombre = document.getElementById('regDefNombre').value.trim().toUpperCase();
             let cant = parseInt(document.getElementById('regDefCant').value);
-
             if(!nombre || isNaN(cant) || cant <= 0) return alert("Ingresa datos válidos.");
 
             let nodoM = obtenerNodoModelo();
             if(!nodoM.defectos) nodoM.defectos = {};
             if(!nodoM.defectos[dia]) nodoM.defectos[dia] = [];
-
             nodoM.defectos[dia].push({ nombre, cant });
             if(window.sincronizarConNube) window.sincronizarConNube();
 
@@ -1415,7 +1335,7 @@
                 if(nodoM.defectos && nodoM.defectos[dia]) {
                     nodoM.defectos[dia].splice(idx, 1);
                     if(nodoM.defectos[dia].length === 0) delete nodoM.defectos[dia];
-                    if(window.sincronizarConNube) window.sincronizarConNube();
+                    if(window.sincronizarConNube) window.sincronizarConNube(true);
                     mostrarTop5DefectosDia(dia);
                     cargarDatosVista();
                 }
@@ -1426,44 +1346,44 @@
             let m = document.getElementById('selModeloCtrl').value;
             let a = document.getElementById('selAnoCtrl').value;
             let mes = document.getElementById('selMesCtrl').value;
-
             let nodoM = obtenerNodoModelo();
             let lista = (nodoM.defectos && nodoM.defectos[dia]) ? [...nodoM.defectos[dia]] : [];
-
             lista.sort((x, y) => parseInt(y.cant) - parseInt(x.cant));
 
             document.getElementById('modalTopDiaTitulo').innerText = `Defectos - Día ${dia}`;
             document.getElementById('modalTopDiaSub').innerText = `${m} | ${a} - ${mes}`;
 
+            const theadCols = document.querySelectorAll('#modalTopDia thead th');
+            if (theadCols[3]) theadCols[3].classList.toggle('d-none', !usuarioAutorizado);
+
             let body = document.getElementById('bodyTopDia');
             body.innerHTML = "";
 
             if(lista.length === 0) {
-                body.innerHTML = `<tr><td colspan="4" class="text-center text-muted">Sin defectos registrados en este día.</td></tr>`;
+                body.innerHTML = `<tr><td colspan="${usuarioAutorizado ? 4 : 3}" class="text-center text-muted">Sin defectos registrados en este día.</td></tr>`;
             } else {
                 lista.forEach((item, idx) => {
+                    const accionCell = usuarioAutorizado
+                        ? `<td class="text-center"><button class="btn btn-outline-danger btn-sm" onclick="fn_eliminarDefectoIndividual(${dia}, ${idx})"><i class="fa-solid fa-trash"></i></button></td>`
+                        : "";
                     body.innerHTML += `
                         <tr>
                             <td>${idx + 1}</td>
                             <td class="fw-bold">${item.nombre}</td>
                             <td class="text-end fw-bold text-danger">${item.cant}</td>
-                            <td class="text-center">
-                                <button class="btn btn-outline-danger btn-sm" onclick="fn_eliminarDefectoIndividual(${dia}, ${idx})"><i class="fa-solid fa-trash"></i></button>
-                            </td>
+                            ${accionCell}
                         </tr>`;
                 });
             }
             
             let modalEl = document.getElementById('modalTopDia');
-            let instance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-            instance.show();
+            (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
         }
 
         function abrirModalResumenMensualDefectos() {
             let m = document.getElementById('selModeloCtrl').value;
             let a = document.getElementById('selAnoCtrl').value;
             let mes = document.getElementById('selMesCtrl').value;
-
             let nodoM = obtenerNodoModelo();
             let acumuladoDefectos = {};
 
@@ -1473,16 +1393,15 @@
                     if(Array.isArray(listaDia)) {
                         listaDia.forEach(item => {
                             let nombreLimpio = item.nombre.trim().toUpperCase();
-                            if(!acumuladoDefectos[nombreLimpio]) acumuladoDefectos[nombreLimpio] = 0;
-                            acumuladoDefectos[nombreLimpio] += parseInt(item.cant);
+                            acumuladoDefectos[nombreLimpio] = (acumuladoDefectos[nombreLimpio] || 0) + parseInt(item.cant);
                         });
                     }
                 });
             }
 
-            let arrayOrdenado = Object.keys(acumuladoDefectos).map(nombre => {
-                return { nombre, total: acumuladoDefectos[nombre] };
-            }).sort((a, b) => b.total - a.total);
+            let arrayOrdenado = Object.keys(acumuladoDefectos)
+                .map(nombre => ({ nombre, total: acumuladoDefectos[nombre] }))
+                .sort((a, b) => b.total - a.total);
 
             document.getElementById('txtModeloResumenMensual').innerText = `Modelo: ${m} | Periodo: ${mes} ${a}`;
             let body = document.getElementById('bodyResumenMensual');
@@ -1501,8 +1420,7 @@
             }
 
             let modalEl = document.getElementById('modalResumenMensual');
-            let instance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-            instance.show();
+            (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).show();
         }
     </script>
 </body>
